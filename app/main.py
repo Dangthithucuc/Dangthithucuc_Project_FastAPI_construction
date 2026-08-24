@@ -1,23 +1,28 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request,Depends
 from fastapi.responses import JSONResponse
-
+from app.routers import auth, users
 from app.db.database import Base, engine
 from app.models import User, ConstructionSite, SiteMember, WorkItem
-
+from app.dependences.auth import get_current_user, require_admin
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
+app.include_router(auth.router)
+app.include_router(users.router)
+
 
 @app.get("/health")
-def health_check():
+def health_check(current_user: User = Depends(get_current_user)):
     return {
         "statusCode": 200,
         "error": None,
         "message": "API is running",
         "data": None
     }
+    # return current_user
+    
 
 
 @app.exception_handler(400)

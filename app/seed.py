@@ -1,5 +1,6 @@
 from app.db.database import SessionLocal
 from app.models import User, ConstructionSite, SiteMember, WorkItem
+from app.utils.security import hash_password
 
 
 def seed_data():
@@ -8,16 +9,16 @@ def seed_data():
     try:
         # User mẫu
         user1 = User(
-            email="admin@gmail.com",
-            password_hash="123456",
-            full_name="Admin",
+            email="thucuc@gmail.com",
+            password_hash=hash_password("123456"),
+            full_name="thucuc",
             role="ADMIN",
             is_active=True
         )
 
         user2 = User(
             email="user@gmail.com",
-            password_hash="123456",
+            password_hash=hash_password("123456"),
             full_name="Nguyen Van A",
             role="USER",
             is_active=True

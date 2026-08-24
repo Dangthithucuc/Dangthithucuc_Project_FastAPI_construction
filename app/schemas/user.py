@@ -1,19 +1,33 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 
 
 class UserBase(BaseModel):
-    email: str
-    full_name: str
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=255)
+    
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=6, max_length=100)
 
 
 class UserCreate(UserBase):
-    password: str
+    password: str = Field(min_length=6, max_length=100)
 
 
 class UserUpdate(BaseModel):
-    full_name: str | None = None
-    password: str | None = None
+    full_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=255
+    )
+
+    password: str | None = Field(
+        default=None,
+        min_length=6,
+        max_length=100
+    )
+
     is_active: bool | None = None
 
 
@@ -23,4 +37,5 @@ class UserResponse(UserBase):
     is_active: bool
     created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    class Config:
+        from_attributes = True
