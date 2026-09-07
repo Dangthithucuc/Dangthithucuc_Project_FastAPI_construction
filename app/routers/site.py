@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
 from app.db.database import get_db
 from app.models.user import User
 from app.models.site import ConstructionSite, SiteMember
@@ -13,14 +12,12 @@ from app.schemas.site import (
 )
 from app.dependences.auth import get_current_user
 
-
 router = APIRouter(
     prefix="/construction-sites",
     tags=["Construction Sites"]
 )
 
-
-@router.post("",response_model=ConstructionSiteResponse)
+@router.post("", response_model=ConstructionSiteResponse)
 def create_construction_site(
     site_data: ConstructionSiteCreate,
     current_user: User = Depends(get_current_user),
@@ -34,6 +31,7 @@ def create_construction_site(
     db.add(new_site)
     db.commit()
     db.refresh(new_site)
+
     owner_member = SiteMember(
         site_id=new_site.id,
         user_id=current_user.id,
@@ -41,11 +39,10 @@ def create_construction_site(
     )
     db.add(owner_member)
     db.commit()
+
     return new_site
-@router.get(
-    "",
-    response_model=list[ConstructionSiteResponse]
-)
+
+@router.get("", response_model=list[ConstructionSiteResponse])
 def get_construction_sites(
     search: str | None = None,
     current_user: User = Depends(get_current_user),
@@ -72,10 +69,7 @@ def get_construction_sites(
 
     return sites
 
-@router.get(
-    "/{site_id}",
-    response_model=ConstructionSiteResponse
-)
+@router.get("/{site_id}",response_model=ConstructionSiteResponse)
 def get_construction_site(
     site_id: int,
     current_user: User = Depends(get_current_user),
@@ -106,10 +100,7 @@ def get_construction_site(
 
     return site
 
-@router.put(
-    "/{site_id}",
-    response_model=ConstructionSiteResponse
-)
+@router.put("/{site_id}",response_model=ConstructionSiteResponse)
 def update_construction_site(
     site_id: int,
     site_data: ConstructionSiteUpdate,
@@ -143,10 +134,7 @@ def update_construction_site(
 
     return site
 
-@router.patch(
-    "/{site_id}",
-    response_model=ConstructionSiteResponse
-)
+@router.patch("/{site_id}",response_model=ConstructionSiteResponse)
 def patch_construction_site(
     site_id: int,
     site_data: ConstructionSiteUpdate,
@@ -180,9 +168,7 @@ def patch_construction_site(
 
     return site
 
-@router.delete(
-    "/{site_id}"
-)
+@router.delete("/{site_id}")
 def delete_construction_site(
     site_id: int,
     current_user: User = Depends(get_current_user),
@@ -204,23 +190,18 @@ def delete_construction_site(
             detail="Chỉ OWNER mới có quyền xóa công trình"
         )
 
-  
     db.query(SiteMember).filter(
         SiteMember.site_id == site_id
     ).delete()
 
-   
     db.delete(site)
-
     db.commit()
 
     return {
         "message": "Xóa công trình thành công"
     }
-@router.post(
-    "/{site_id}/members",
-    response_model=SiteMemberResponse
-)
+
+@router.post("/{site_id}/members",response_model=SiteMemberResponse)
 def add_member(
     site_id: int,
     member_data: SiteMemberCreate,
@@ -275,9 +256,8 @@ def add_member(
     db.refresh(new_member)
 
     return new_member
-@router.delete(
-    "/{site_id}/members/{user_id}"
-)
+
+@router.delete("/{site_id}/members/{user_id}")
 def remove_member(
     site_id: int,
     user_id: int,
@@ -323,11 +303,8 @@ def remove_member(
     return {
         "message": "Xóa thành viên thành công"
     }
-    
-@router.get(
-    "/{site_id}/members",
-    response_model=list[SiteMemberResponse]
-)
+
+@router.get("/{site_id}/members",response_model=list[SiteMemberResponse])
 def get_site_members(
     site_id: int,
     current_user: User = Depends(get_current_user),

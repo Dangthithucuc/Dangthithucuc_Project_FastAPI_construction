@@ -16,4 +16,5 @@ class User(Base):
     owned_sites = relationship("ConstructionSite",back_populates="owner")
     site_members = relationship("SiteMember",back_populates="user")
     assigned_work_items = relationship("WorkItem",back_populates="assignee")
-    
+    attachments = relationship("Attachment",back_populates="uploader")
+    comments = relationship("Comment",back_populates="user")

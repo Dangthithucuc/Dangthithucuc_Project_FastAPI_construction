@@ -1,10 +1,9 @@
 from fastapi import FastAPI, Request,Depends
 from fastapi.responses import JSONResponse
-from app.routers import auth, users,site,work_item
+from app.routers import auth, users,site,work_item, comment,attachment
 from app.db.database import Base, engine
-from app.models import User, ConstructionSite, SiteMember, WorkItem
+from app.models import User, ConstructionSite, SiteMember, WorkItem,Comment,Attachment
 from app.dependences.auth import get_current_user, require_admin
-
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
@@ -14,6 +13,9 @@ app.include_router(users.router)
 app.include_router(site.router)
 app.include_router(work_item.router)
 app.include_router(work_item.work_item_router)
+app.include_router(comment.router)
+app.include_router(attachment.router)
+
 @app.get("/health")
 def health_check( current_user: User = Depends(get_current_user)):
     return {
@@ -22,9 +24,6 @@ def health_check( current_user: User = Depends(get_current_user)):
         "message": "API is running",
         "data": None
     }
-    # return current_user
-    
-
 
 @app.exception_handler(400)
 async def bad_request_handler(request: Request, exc):
@@ -49,6 +48,7 @@ async def forbidden_handler(request: Request, exc):
             "message": str(exc.detail),
             "data": None
         }
+
     )
 
 
@@ -62,4 +62,5 @@ async def not_found_handler(request: Request, exc):
             "message": str(exc.detail),
             "data": None
         }
+
     )

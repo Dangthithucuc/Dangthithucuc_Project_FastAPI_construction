@@ -18,4 +18,5 @@ class WorkItem(Base):
     created_at = Column(DateTime,default=datetime.now,nullable=False)
     site = relationship("ConstructionSite", back_populates="work_items")
     assignee = relationship("User", back_populates="assigned_work_items")
-    
+    attachments = relationship("Attachment",back_populates="work_item",cascade="all, delete-orphan")
+    comments = relationship("Comment",back_populates="work_item",cascade="all, delete-orphan")

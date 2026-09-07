@@ -15,8 +15,8 @@ router = APIRouter(
     tags=["Authentication"]
 )
 
-@router.post("/register",response_model=UserResponse,status_code=status.HTTP_201_CREATED)
-def register(user_data: UserCreate,db: Session = Depends(get_db)):
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def register(user_data: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(
         User.email == user_data.email
     ).first()
@@ -42,10 +42,8 @@ def register(user_data: UserCreate,db: Session = Depends(get_db)):
     return new_user
 
 @router.post("/login")
-def login(user_data: UserLogin,db: Session = Depends(get_db)):
-    user = db.query(User).filter(
-        User.email == user_data.email
-    ).first()
+def login(user_data: UserLogin, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == user_data.email).first()
 
     if not user:
         raise HTTPException(
@@ -68,15 +66,13 @@ def login(user_data: UserLogin,db: Session = Depends(get_db)):
             detail="Tài khoản đã bị vô hiệu hóa"
         )
 
-    access_token = create_access_token(
-        data={"sub": str(user.id)}
-    )
+    access_token = create_access_token(data={"sub": str(user.id)})
 
     return {
         "access_token": access_token,
         "token_type": "bearer"
     }
-    
+
 @router.get("/me", response_model=UserResponse)
 def get_me(
     current_user: User = Depends(get_current_user)

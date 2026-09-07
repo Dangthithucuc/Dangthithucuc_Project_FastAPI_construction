@@ -30,6 +30,7 @@ class WorkItemBase(BaseModel):
 
 class WorkItemCreate(WorkItemBase):
     assignee_id: int | None = None
+    
 
 
 class WorkItemUpdate(BaseModel):
@@ -60,7 +61,7 @@ class WorkItemResponse(WorkItemBase):
     status: WorkStatus
 
     created_at: datetime
-
+    
     model_config = ConfigDict(
         from_attributes=True
     )
